@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="bg">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Random Forest Demo</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #1f1f2e;
+    color: white;
+    text-align: center;
+}
+
+h1 {
+    color: #ffb6d9;
+    margin-top: 30px;
+}
+
+p {
+    color: #ddd;
+}
+
+button {
+
+    margin-top: 20px;
+    padding: 12px 24px;
+
+    border: none;
+    border-radius: 16px;
+
+    background: #ffb6d9;
+
+    color: #222;
+    font-size: 18px;
+
+    cursor: pointer;
+
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+
+.forest {
+
+    display: flex;
+
+    justify-content: center;
+    align-items: flex-end;
+
+    gap: 20px;
+
+    margin-top: 50px;
+
+    height: 250px;
+}
+
+.tree {
+
+    width: 60px;
+
+    background: linear-gradient(to top, #7d5a50, #7fffd4);
+
+    border-radius: 20px 20px 8px 8px;
+
+    animation: grow 1s forwards;
+}
+
+@keyframes grow {
+
+    from {
+        height: 0;
+    }
+
+    to {
+        height: var(--h);
+    }
+}
+
+.result {
+
+    margin-top: 30px;
+
+    font-size: 28px;
+
+    color: #ffb6d9;
+}
+
+.chart-box {
+
+    width: 600px;
+
+    margin: 40px auto;
+
+    background: rgba(255,255,255,0.05);
+
+    padding: 20px;
+
+    border-radius: 20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>Ще закъснее ли студентът?</h1>
+
+<p>
+Random Forest демонстрация
+</p>
+
+<button onclick="runForest()">
+Стартирай
+</button>
+
+<div class="forest" id="forest"></div>
+
+<div class="result" id="result"></div>
+
+<div class="chart-box">
+
+<canvas id="chart"></canvas>
+
+</div>
+
+<script>
+
+let chart;
+
+function runForest() {
+
+    const forest =
+        document.getElementById('forest');
+
+    const result =
+        document.getElementById('result');
+
+    forest.innerHTML = '';
+
+    let votes = [];
+
+    for(let i = 0; i < 5; i++) {
+
+        const tree =
+            document.createElement('div');
+
+        tree.classList.add('tree');
+
+        const h =
+            Math.floor(Math.random() * 100) + 100;
+
+        tree.style.setProperty('--h', h + 'px');
+
+        forest.appendChild(tree);
+
+        const vote =
+            Math.random() > 0.4
+            ? 'Ще закъснее'
+            : 'Няма да закъснее';
+
+        votes.push(vote);
+    }
+
+    setTimeout(() => {
+
+        const classA =
+            votes.filter(
+                v => v === 'Ще закъснее'
+            ).length;
+
+        const classB =
+            votes.filter(
+                v => v === 'Няма да закъснее'
+            ).length;
+
+        const finalPrediction =
+            classA > classB
+            ? 'Ще закъснее'
+            : 'Няма да закъснее';
+
+        result.innerHTML =
+            'Прогноза: ' + finalPrediction;
+
+    }, 1000);
+
+    makeChart();
+}
+
+function makeChart() {
+
+    const ctx =
+        document.getElementById('chart');
+
+    if(chart) {
+        chart.destroy();
+    }
+
+    chart = new Chart(ctx, {
+
+        type: 'bar',
+
+        data: {
+
+            labels: [
+                'Часове сън',
+                'Трафик',
+                'Разстояние',
+                'Количество кафе'
+            ],
+
+            datasets: [{
+
+                label: 'Важност на факторите',
+
+                data: [
+                    0.38,
+                    0.27,
+                    0.20,
+                    0.15
+                ],
+
+                backgroundColor: [
+                    '#ffb6d9',
+                    '#c6b7ff',
+                    '#7fffd4',
+                    '#ffd6a5'
+                ],
+
+                borderRadius: 10
+            }]
+        },
+
+        options: {
+
+            plugins: {
+
+                legend: {
+
+                    labels: {
+                        color: 'white'
+                    }
+                }
+            },
+
+            scales: {
+
+                x: {
+
+                    ticks: {
+                        color: 'white'
+                    }
+                },
+
+                y: {
+
+                    ticks: {
+                        color: 'white'
+                    }
+                }
+            }
+        }
+    });
+}
+
+</script>
+
+</body>
+</html>
